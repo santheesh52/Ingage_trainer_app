@@ -250,8 +250,8 @@ class _ViewMappingsPageState extends State<ViewMappingsPage>
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: [
-                  Colors.white.withOpacity(0.05),
-                  Colors.white.withOpacity(0.1)
+                  Colors.white.withValues(alpha: 0.05),
+                  Colors.white.withValues(alpha: 0.1)
                 ],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
@@ -260,7 +260,7 @@ class _ViewMappingsPageState extends State<ViewMappingsPage>
               border: Border.all(color: Colors.white24),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.3),
+                  color: Colors.black.withValues(alpha: 0.3),
                   blurRadius: 8,
                   offset: const Offset(0, 4),
                 ),
@@ -316,12 +316,12 @@ class _ViewMappingsPageState extends State<ViewMappingsPage>
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
           decoration: BoxDecoration(
             gradient: LinearGradient(
-              colors: [primaryColor.withOpacity(0.7), primaryColor],
+              colors: [primaryColor.withValues(alpha: 0.7), primaryColor],
             ),
             borderRadius: BorderRadius.circular(12),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.25),
+                color: Colors.black.withValues(alpha: 0.25),
                 blurRadius: 4,
                 offset: const Offset(0, 2),
               ),

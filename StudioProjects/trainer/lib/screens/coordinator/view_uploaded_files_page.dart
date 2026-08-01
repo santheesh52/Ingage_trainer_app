@@ -327,7 +327,7 @@ class _ViewUploadedFilesPageState extends State<ViewUploadedFilesPage> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(.05),
+        color: Colors.white.withValues(alpha: .05),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: Colors.white24),
       ),

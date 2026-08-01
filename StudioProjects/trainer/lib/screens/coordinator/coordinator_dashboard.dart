@@ -175,7 +175,7 @@ class _CoordinatorDashboardPageState extends State<CoordinatorDashboardPage>
         color: const Color(0xFF2A2A3F),
         boxShadow: [
           BoxShadow(
-              color: Colors.black.withOpacity(0.3),
+              color: Colors.black.withValues(alpha: 0.3),
               blurRadius: 10,
               offset: const Offset(2, 0))
         ],
@@ -223,7 +223,7 @@ class _CoordinatorDashboardPageState extends State<CoordinatorDashboardPage>
                     margin: const EdgeInsets.symmetric(vertical: 4),
                     decoration: isSelected
                         ? BoxDecoration(
-                      color: brandColor.withOpacity(0.2),
+                      color: brandColor.withValues(alpha: 0.2),
                       borderRadius: BorderRadius.circular(8),
                     )
                         : null,
@@ -260,7 +260,7 @@ class _CoordinatorDashboardPageState extends State<CoordinatorDashboardPage>
         color: const Color(0xFF2A2A3F),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.4),
+            color: Colors.black.withValues(alpha: 0.4),
             blurRadius: 8,
             offset: const Offset(0, 3),
           ),
@@ -417,12 +417,12 @@ class _ProStatCard extends StatelessWidget {
         return Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: Colors.white.withOpacity(0.05),
+            color: Colors.white.withValues(alpha: 0.05),
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: color.withOpacity(0.3), width: 1.5),
+            border: Border.all(color: color.withValues(alpha: 0.3), width: 1.5),
             boxShadow: [
               BoxShadow(
-                  color: Colors.black.withOpacity(0.3),
+                  color: Colors.black.withValues(alpha: 0.3),
                   blurRadius: 12,
                   offset: const Offset(0, 5)),
             ],

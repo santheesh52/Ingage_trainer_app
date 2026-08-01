@@ -74,10 +74,10 @@ class _SplashPageState extends State<SplashPage>
           width: width * 0.82,
           padding: const EdgeInsets.symmetric(vertical: 55, horizontal: 35),
           decoration: BoxDecoration(
-            color: Colors.white.withOpacity(0.12),
+            color: Colors.white.withValues(alpha: 0.12),
             borderRadius: BorderRadius.circular(32),
             border: Border.all(
-              color: Colors.white.withOpacity(0.25),
+              color: Colors.white.withValues(alpha: 0.25),
             ),
           ),
           child: Column(
@@ -106,7 +106,7 @@ class _SplashPageState extends State<SplashPage>
                 "Empowering Professional Excellence",
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodyMedium?.copyWith(
-                  color: Colors.white.withOpacity(0.85),
+                  color: Colors.white.withValues(alpha: 0.85),
                   height: 1.5,
                 ),
               ),

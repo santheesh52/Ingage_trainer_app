@@ -137,8 +137,8 @@ class _MappingSelectionPageState extends State<MappingSelectionPage>
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(24),
-          color: Colors.white.withOpacity(0.08),
-          border: Border.all(color: Colors.white.withOpacity(0.2)),
+          color: Colors.white.withValues(alpha: 0.08),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.2)),
         ),
         child: child,
       ),
@@ -157,15 +157,15 @@ class _MappingSelectionPageState extends State<MappingSelectionPage>
         padding: const EdgeInsets.only(bottom: 20),
         child: DropdownButtonFormField<int>(
           value: value,
-          dropdownColor: Colors.black.withOpacity(0.8),
+          dropdownColor: Colors.black.withValues(alpha: 0.8),
           style: const TextStyle(color: Colors.white),
           decoration: InputDecoration(
             labelText: label,
             labelStyle: const TextStyle(color: Colors.white70, fontWeight: FontWeight.w600),
             filled: true,
-            fillColor: Colors.black.withOpacity(0.2),
+            fillColor: Colors.black.withValues(alpha: 0.2),
             enabledBorder: OutlineInputBorder(
-              borderSide: BorderSide(color: Colors.white.withOpacity(0.3)),
+              borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.3)),
               borderRadius: BorderRadius.circular(16),
             ),
             focusedBorder: OutlineInputBorder(
@@ -196,7 +196,7 @@ class _MappingSelectionPageState extends State<MappingSelectionPage>
           label: Text(c.name, style: TextStyle(color: selected ? Colors.white : Colors.white70, fontWeight: FontWeight.w600)),
           selected: selected,
           selectedColor: primaryColor,
-          backgroundColor: primaryColor.withOpacity(0.3),
+          backgroundColor: primaryColor.withValues(alpha: 0.3),
           onSelected: (v) {
             setState(() {
               v ? selectedColleges.add(c.id) : selectedColleges.remove(c.id);

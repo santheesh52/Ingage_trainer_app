@@ -107,10 +107,15 @@ class _TrainerDashboardState extends State<TrainerDashboard>
 
   // ================= NAVIGATION =================
 
-  void _navigateToModule(String key) {
+  Future<void> _navigateToModule(String key) async {
     if (_selectedMapping == null || _selectedCollege == null) {
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Please select a college")),
+        const SnackBar(
+          content: Text('Please select a college first.'),
+          behavior: SnackBarBehavior.floating,
+          margin: EdgeInsets.all(16),
+        ),
       );
       return;
     }
@@ -124,29 +129,49 @@ class _TrainerDashboardState extends State<TrainerDashboard>
       'interventionId': _toInt(_selectedMapping!['id']),
     };
 
+    String route;
     switch (key) {
       case 'in_time_photo':
-        Navigator.pushNamed(context, AppRoutes.trainerInTime, arguments: args);
+        route = AppRoutes.trainerInTime;
         break;
-
       case 'student_photos':
-        Navigator.pushNamed(context, AppRoutes.studentPhotos, arguments: args);
+        route = AppRoutes.studentPhotos;
         break;
-
       case 'intervention_sheet':
-        Navigator.pushNamed(context, AppRoutes.interventionUpload,
-            arguments: args);
+        route = AppRoutes.interventionUpload;
         break;
-
       case 'attendance_upload':
-        Navigator.pushNamed(context, AppRoutes.attendanceUpload,
-            arguments: args);
+        route = AppRoutes.attendanceUpload;
         break;
-
       case 'out_time_photo':
-        Navigator.pushNamed(context, AppRoutes.trainerOutTime, arguments: args);
+        route = AppRoutes.trainerOutTime;
         break;
+      default:
+        route = AppRoutes.trainerDashboard;
     }
+
+    final result = await Navigator.pushNamed(context, route, arguments: args);
+
+    if (!mounted || result != true) return;
+
+    final message = switch (key) {
+      'in_time_photo' => 'In-Time Photo completed successfully.',
+      'attendance_upload' => 'Attendance uploaded successfully.',
+      'out_time_photo' => 'Out-Time Photo completed successfully.',
+      'student_photos' => 'Student photos uploaded successfully.',
+      'intervention_sheet' => 'Intervention sheet submitted successfully.',
+      _ => 'Task completed successfully.',
+    };
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: const Color(0xFF16A34A),
+        margin: const EdgeInsets.all(16),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      ),
+    );
   }
 
   int _toInt(dynamic value) {
@@ -162,56 +187,59 @@ class _TrainerDashboardState extends State<TrainerDashboard>
     final width = MediaQuery.of(context).size.width;
     final isTablet = width >= 768;
     final enabled = _selectedCollege != null;
+    final contentPadding = EdgeInsets.symmetric(
+      horizontal: isTablet ? 28 : 20,
+      vertical: 20,
+    );
 
-    return WillPopScope(
-      onWillPop: () async {
+    return PopScope(
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) return;
         Navigator.pushNamedAndRemoveUntil(
           context,
           AppRoutes.login,
-              (route) => false,
+          (route) => false,
         );
-        return false;
       },
       child: Scaffold(
-        body: _loading
-            ? const Center(child: CircularProgressIndicator())
-            : Stack(
-          children: [
-            _background(),
-            FadeTransition(
-              opacity: _fadeAnimation,
-              child: Column(
-                children: [
-                  _header(),
-                  Expanded(
-                    child: SingleChildScrollView(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: isTablet ? 50 : 22,
-                        vertical: 30,
-                      ),
+        body: SafeArea(
+          child: _loading
+              ? const Center(child: CircularProgressIndicator())
+              : Stack(
+                  children: [
+                    _background(),
+                    FadeTransition(
+                      opacity: _fadeAnimation,
                       child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          _courseDropdown(),
-                          const SizedBox(height: 25),
-                          if (_selectedMapping != null) _infoCard(),
-                          const SizedBox(height: 35),
-                          _sectionTitle("Select College"),
-                          const SizedBox(height: 15),
-                          if (_selectedMapping != null)
-                            _collegeSelector(),
-                          const SizedBox(height: 40),
-                          _sectionTitle("Modules"),
-                          const SizedBox(height: 20),
-                          _modulesGrid(enabled, isTablet),
+                          _header(),
+                          Expanded(
+                            child: SingleChildScrollView(
+                              padding: contentPadding,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  _courseDropdown(),
+                                  const SizedBox(height: 20),
+                                  if (_selectedMapping != null) _infoCard(),
+                                  const SizedBox(height: 24),
+                                  _sectionTitle('Select College'),
+                                  const SizedBox(height: 12),
+                                  if (_selectedMapping != null)
+                                    _collegeSelector(),
+                                  const SizedBox(height: 24),
+                                  _sectionTitle('Modules'),
+                                  const SizedBox(height: 12),
+                                  _modulesGrid(enabled, isTablet),
+                                ],
+                              ),
+                            ),
+                          ),
                         ],
                       ),
                     ),
-                  ),
-                ],
-              ),
-            ),
-          ],
+                  ],
+                ),
         ),
       ),
     );
@@ -238,77 +266,78 @@ class _TrainerDashboardState extends State<TrainerDashboard>
   // ================= HEADER =================
 
   Widget _header() {
+    final theme = Theme.of(context);
+
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(30, 70, 20, 50),
+      padding: const EdgeInsets.fromLTRB(20, 18, 20, 28),
       decoration: const BoxDecoration(
         gradient: LinearGradient(
           colors: [
-            Color(0xFF6366F1),
+            Color(0xFF2563EB),
             Color(0xFF3B82F6),
           ],
         ),
         borderRadius: BorderRadius.only(
-          bottomLeft: Radius.circular(35),
-          bottomRight: Radius.circular(35),
+          bottomLeft: Radius.circular(32),
+          bottomRight: Radius.circular(32),
         ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // 🔥 Top Row (Greeting + Logout)
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
                 _getGreeting(),
-                style: const TextStyle(color: Colors.white70),
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: Colors.white70,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
               IconButton(
-                icon: const Icon(Icons.logout, color: Colors.white),
+                icon: const Icon(Icons.logout_rounded, color: Colors.white),
                 onPressed: () {
                   Navigator.pushNamedAndRemoveUntil(
                     context,
                     AppRoutes.login,
-                        (route) => false,
+                    (route) => false,
                   );
                 },
               ),
             ],
           ),
-
-          const SizedBox(height: 6),
-
+          const SizedBox(height: 8),
           Text(
             widget.trainerName,
-            style: const TextStyle(
+            style: theme.textTheme.headlineSmall?.copyWith(
               color: Colors.white,
-              fontSize: 28,
               fontWeight: FontWeight.bold,
             ),
           ),
-
-          const SizedBox(height: 18),
-
+          const SizedBox(height: 14),
           Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: Colors.white24,
+              color: Colors.white.withValues(alpha: 0.16),
               borderRadius: BorderRadius.circular(18),
             ),
             child: Row(
               children: [
-                const Icon(Icons.notifications, color: Colors.white),
+                const Icon(Icons.notifications_active_rounded,
+                    color: Colors.white),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
                     _getReminderMessage(),
-                    style: const TextStyle(color: Colors.white),
+                    style: theme.textTheme.bodyMedium
+                        ?.copyWith(color: Colors.white),
                   ),
                 ),
               ],
             ),
-          )
+          ),
         ],
       ),
     );
@@ -318,12 +347,28 @@ class _TrainerDashboardState extends State<TrainerDashboard>
 
   Widget _courseDropdown() {
     return Container(
-      padding: const EdgeInsets.all(15),
+      padding: const EdgeInsets.all(4),
       decoration: _cardDecoration(),
       child: DropdownButtonFormField<Map<String, dynamic>>(
         value: _selectedMapping,
-        decoration:
-        const InputDecoration.collapsed(hintText: "Select Course"),
+        decoration: InputDecoration(
+          labelText: 'Select Course',
+          prefixIcon: const Icon(Icons.school_outlined),
+          contentPadding:
+              const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(18),
+            borderSide: BorderSide.none,
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(18),
+            borderSide: BorderSide.none,
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(18),
+            borderSide: BorderSide.none,
+          ),
+        ),
         items: _mappings.map((map) {
           return DropdownMenuItem(
             value: map,
@@ -344,17 +389,26 @@ class _TrainerDashboardState extends State<TrainerDashboard>
 
   Widget _infoCard() {
     final map = _selectedMapping!;
+    final theme = Theme.of(context);
 
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: _cardDecoration(),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _infoRow("Course", map['course_title']),
+          Text(
+            'Session Details',
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.bold,
+            ),
+          ),
           const SizedBox(height: 12),
-          _infoRow("Trainer", map['trainer_name']),
+          _infoRow('Course', map['course_title']),
           const SizedBox(height: 12),
-          _infoRow("Team Lead", map['trainer_incharge_name']),
+          _infoRow('Trainer', map['trainer_name']),
+          const SizedBox(height: 12),
+          _infoRow('Team Lead', map['trainer_incharge_name']),
         ],
       ),
     );
@@ -362,18 +416,21 @@ class _TrainerDashboardState extends State<TrainerDashboard>
 
   Widget _infoRow(String label, dynamic value) {
     return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Expanded(
-          flex: 3,
+        SizedBox(
+          width: 96,
           child: Text(
             label,
             style: const TextStyle(
-                fontWeight: FontWeight.w600, color: Colors.grey),
+              fontWeight: FontWeight.w600,
+              color: Colors.grey,
+            ),
           ),
         ),
         Expanded(
-          flex: 5,
-          child: Text(value?.toString() ?? "-"),
+          child: Text(value?.toString() ?? '-',
+              style: const TextStyle(fontWeight: FontWeight.w500)),
         ),
       ],
     );
@@ -392,9 +449,14 @@ class _TrainerDashboardState extends State<TrainerDashboard>
         final selected = _selectedCollege?['college_name'] == names[i];
 
         return ChoiceChip(
-          label: Text(names[i]),
+          label: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: Text(names[i]),
+          ),
           selected: selected,
-          selectedColor: const Color(0xFF6366F1),
+          selectedColor: const Color(0xFF2563EB),
+          backgroundColor: Colors.white,
+          side: BorderSide(color: Colors.grey.shade300),
           onSelected: (_) {
             setState(() {
               _selectedCollege = {
@@ -412,11 +474,31 @@ class _TrainerDashboardState extends State<TrainerDashboard>
 
   Widget _modulesGrid(bool enabled, bool isTablet) {
     final modules = [
-      {'title': 'In-Time Photo', 'icon': Icons.camera_alt, 'key': 'in_time_photo'},
-      {'title': 'Student Photos', 'icon': Icons.people, 'key': 'student_photos'},
-      {'title': 'Intervention Sheet', 'icon': Icons.assignment, 'key': 'intervention_sheet'},
-      {'title': 'Attendance Upload', 'icon': Icons.fact_check, 'key': 'attendance_upload'},
-      {'title': 'Out-Time Photo', 'icon': Icons.logout, 'key': 'out_time_photo'},
+      {
+        'title': 'In-Time Photo',
+        'icon': Icons.camera_alt_rounded,
+        'key': 'in_time_photo'
+      },
+      {
+        'title': 'Student Photos',
+        'icon': Icons.people_alt_rounded,
+        'key': 'student_photos'
+      },
+      {
+        'title': 'Intervention Sheet',
+        'icon': Icons.assignment_rounded,
+        'key': 'intervention_sheet'
+      },
+      {
+        'title': 'Attendance Upload',
+        'icon': Icons.fact_check_rounded,
+        'key': 'attendance_upload'
+      },
+      {
+        'title': 'Out-Time Photo',
+        'icon': Icons.logout_rounded,
+        'key': 'out_time_photo'
+      },
     ];
 
     return GridView.builder(
@@ -425,37 +507,61 @@ class _TrainerDashboardState extends State<TrainerDashboard>
       itemCount: modules.length,
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: isTablet ? 3 : 2,
-        crossAxisSpacing: 18,
-        mainAxisSpacing: 18,
+        crossAxisSpacing: 16,
+        mainAxisSpacing: 16,
         mainAxisExtent: 150,
       ),
       itemBuilder: (_, i) {
         final m = modules[i];
+        final isEnabled = enabled;
 
         return Container(
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(28),
-            gradient: enabled
+            borderRadius: BorderRadius.circular(22),
+            gradient: isEnabled
                 ? const LinearGradient(
-                colors: [Color(0xFF6366F1), Color(0xFF3B82F6)])
+                    colors: [Color(0xFF2563EB), Color(0xFF60A5FA)],
+                  )
                 : null,
-            color: enabled ? null : Colors.grey.shade300,
-          ),
-          child: InkWell(
-            borderRadius: BorderRadius.circular(28),
-            onTap: enabled ? () => _navigateToModule(m['key'] as String) : null,
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(m['icon'] as IconData, color: Colors.white, size: 30),
-                const SizedBox(height: 14),
-                Text(
-                  m['title'].toString(),
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                      color: Colors.white, fontWeight: FontWeight.w600),
+            color: isEnabled ? null : Colors.grey.shade200,
+            boxShadow: [
+              if (isEnabled)
+                BoxShadow(
+                  blurRadius: 18,
+                  offset: const Offset(0, 8),
+                  color: Colors.blue.withValues(alpha: 0.16),
                 ),
-              ],
+            ],
+          ),
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(22),
+              onTap: isEnabled
+                  ? () {
+                      _navigateToModule(m['key'] as String);
+                    }
+                  : null,
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(m['icon'] as IconData,
+                        color: isEnabled ? Colors.white : Colors.grey.shade700,
+                        size: 28),
+                    const SizedBox(height: 12),
+                    Text(
+                      m['title'].toString(),
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: isEnabled ? Colors.white : Colors.grey.shade800,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
           ),
         );
@@ -469,12 +575,13 @@ class _TrainerDashboardState extends State<TrainerDashboard>
     return BoxDecoration(
       color: Colors.white,
       borderRadius: BorderRadius.circular(24),
+      border: Border.all(color: Colors.grey.shade100),
       boxShadow: [
         BoxShadow(
-          blurRadius: 25,
+          blurRadius: 20,
           offset: const Offset(0, 10),
-          color: Colors.black.withOpacity(0.05),
-        )
+          color: Colors.black.withValues(alpha: 0.05),
+        ),
       ],
     );
   }

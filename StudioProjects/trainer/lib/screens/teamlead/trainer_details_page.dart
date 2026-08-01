@@ -65,14 +65,14 @@ class _TrainerDetailsPageState extends State<TrainerDetailsPage> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(18),
-        boxShadow: [BoxShadow(blurRadius: 12, color: Colors.black.withOpacity(0.05))],
+        boxShadow: [BoxShadow(blurRadius: 12, color: Colors.black.withValues(alpha: 0.05))],
       ),
       child: Row(
         children: [
           Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: Colors.indigo.withOpacity(0.1),
+              color: Colors.indigo.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(10),
             ),
             child: Icon(icon, color: Colors.blue),
@@ -152,9 +152,9 @@ class _TrainerDetailsPageState extends State<TrainerDetailsPage> {
             margin: const EdgeInsets.symmetric(vertical: 6),
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: isSelected ? Colors.blue.withOpacity(0.2) : Colors.white,
+              color: isSelected ? Colors.blue.withValues(alpha: 0.2) : Colors.white,
               borderRadius: BorderRadius.circular(12),
-              boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 8)],
+              boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 8)],
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,

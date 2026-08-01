@@ -191,7 +191,7 @@ class _AddTrainerPageState extends State<AddTrainerPage> {
         prefixIcon: icon != null ? Icon(icon, color: Colors.white70) : null,
         suffixIcon: suffix,
         filled: true,
-        fillColor: Colors.white.withOpacity(0.08),
+        fillColor: Colors.white.withValues(alpha: 0.08),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(18),
           borderSide: BorderSide.none,
@@ -219,7 +219,7 @@ class _AddTrainerPageState extends State<AddTrainerPage> {
 
           BackdropFilter(
             filter: ImageFilter.blur(sigmaX: 25, sigmaY: 25),
-            child: Container(color: Colors.black.withOpacity(0.2)),
+            child: Container(color: Colors.black.withValues(alpha: 0.2)),
           ),
 
           /// 🔙 Back Button
@@ -235,9 +235,9 @@ class _AddTrainerPageState extends State<AddTrainerPage> {
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: Colors.white.withOpacity(0.15),
+                      color: Colors.white.withValues(alpha: 0.15),
                       border: Border.all(
-                        color: Colors.white.withOpacity(0.3),
+                        color: Colors.white.withValues(alpha: 0.3),
                       ),
                     ),
                     child: const Icon(Icons.arrow_back,
@@ -264,9 +264,9 @@ class _AddTrainerPageState extends State<AddTrainerPage> {
                       padding: const EdgeInsets.all(25),
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(30),
-                        color: Colors.white.withOpacity(0.08),
+                        color: Colors.white.withValues(alpha: 0.08),
                         border: Border.all(
-                          color: Colors.white.withOpacity(0.2),
+                          color: Colors.white.withValues(alpha: 0.2),
                         ),
                       ),
                       child: Form(
@@ -353,7 +353,7 @@ class _AddTrainerPageState extends State<AddTrainerPage> {
                                     Colors.white70),
                                 filled: true,
                                 fillColor: Colors.white
-                                    .withOpacity(0.08),
+                                    .withValues(alpha: 0.08),
                                 border:
                                 OutlineInputBorder(
                                   borderRadius:

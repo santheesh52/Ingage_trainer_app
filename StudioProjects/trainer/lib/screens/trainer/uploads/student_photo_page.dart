@@ -291,7 +291,7 @@ class _StudentPhotoPageState extends State<StudentPhotoPage> {
             right: 0,
             child: Container(
               padding: const EdgeInsets.all(12),
-              color: Colors.black.withOpacity(0.6),
+              color: Colors.black.withValues(alpha: 0.6),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -371,7 +371,7 @@ class _StudentPhotoPageState extends State<StudentPhotoPage> {
                           onTap: () => _removePhoto(index),
                           child: Container(
                             decoration: BoxDecoration(
-                              color: Colors.red.withOpacity(0.7),
+                              color: Colors.red.withValues(alpha: 0.7),
                               shape: BoxShape.circle,
                             ),
                             padding: const EdgeInsets.all(4),
