@@ -316,7 +316,7 @@ class _CourseListPageState extends State<CourseListPage>
 
   @override
   Widget build(BuildContext context) {
-    return PopScope(
+    return WillPopScope(
       onWillPop: () async {
         Navigator.pushReplacement(
           context,
