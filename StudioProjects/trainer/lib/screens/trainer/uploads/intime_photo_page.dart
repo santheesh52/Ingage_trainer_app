@@ -232,11 +232,12 @@ class _InTimePhotoPageState extends State<InTimePhotoPage> {
         );
       }
 
+      if (!mounted) return;
       _showMessage("Photo submitted successfully");
 
       Navigator.pop(context, true);
     } catch (e) {
-      _showMessage("Upload failed");
+      if (mounted) _showMessage("Upload failed");
     } finally {
       if (mounted) {
         setState(() => _uploading = false);
