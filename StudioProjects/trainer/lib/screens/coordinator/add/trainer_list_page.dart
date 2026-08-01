@@ -242,9 +242,9 @@ class _TrainerListPageState extends State<TrainerListPage>
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(20),
-              color: Colors.white.withOpacity(0.2),
+              color: Colors.white.withValues(alpha: 0.2),
               border: Border.all(
-                color: Colors.white.withOpacity(0.3),
+                color: Colors.white.withValues(alpha: 0.3),
               ),
             ),
             child: const Row(
@@ -281,8 +281,8 @@ class _TrainerListPageState extends State<TrainerListPage>
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(25),
-              color: Colors.white.withOpacity(0.12),
-              border: Border.all(color: Colors.white.withOpacity(0.25)),
+              color: Colors.white.withValues(alpha: 0.12),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.25)),
             ),
             child: Row(
               children: [
@@ -339,17 +339,19 @@ class _TrainerListPageState extends State<TrainerListPage>
           padding: const EdgeInsets.symmetric(horizontal: 16),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(20),
-            color: Colors.white.withOpacity(0.15),
-            border: Border.all(color: Colors.white.withOpacity(0.25)),
+            color: Colors.white.withValues(alpha: 0.15),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.25)),
           ),
           child: TextField(
             controller: _searchController,
             style: const TextStyle(color: Colors.white),
+            cursorColor: Colors.white,
+            textInputAction: TextInputAction.search,
             decoration: const InputDecoration(
               hintText: "Search trainers...",
               hintStyle: TextStyle(color: Colors.white70),
               border: InputBorder.none,
-              icon: Icon(Icons.search, color: Colors.white70),
+              prefixIcon: Icon(Icons.search, color: Colors.white70),
             ),
           ),
         ),

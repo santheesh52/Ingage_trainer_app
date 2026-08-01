@@ -316,7 +316,7 @@ class _CourseListPageState extends State<CourseListPage>
 
   @override
   Widget build(BuildContext context) {
-    return WillPopScope(
+    return PopScope(
       onWillPop: () async {
         Navigator.pushReplacement(
           context,
@@ -381,11 +381,13 @@ class _CourseListPageState extends State<CourseListPage>
           child: TextField(
             controller: _searchController,
             style: const TextStyle(color: Colors.white),
+            cursorColor: Colors.white,
+            textInputAction: TextInputAction.search,
             decoration: const InputDecoration(
               hintText: "Search courses...",
               hintStyle: TextStyle(color: Colors.white70),
               border: InputBorder.none,
-              icon: Icon(Icons.search, color: Colors.white70),
+              prefixIcon: Icon(Icons.search, color: Colors.white70),
             ),
           ),
         ),
