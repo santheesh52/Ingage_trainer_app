@@ -201,6 +201,7 @@ class _TrainerUploadStatusPageState extends State<TrainerUploadStatusPage>
         trainers = [];
         colleges = [];
 
+        if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text("Course Not Mapped")),
         );
@@ -236,6 +237,7 @@ class _TrainerUploadStatusPageState extends State<TrainerUploadStatusPage>
 
       debugPrint("Mapping Fetch Error: $e");
 
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text("Failed to load mappings")),
       );
