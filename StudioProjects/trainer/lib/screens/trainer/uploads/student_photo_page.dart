@@ -233,15 +233,16 @@ class _StudentPhotoPageState extends State<StudentPhotoPage> {
       if (_submissionId == null) {
         final res = await _dio.post('/session-submissions/', data: formData);
         _submissionId = res.data['id'];
-        _showMessage('Photos submitted successfully.');
+      if (mounted) _showMessage('Photos submitted successfully.');
       } else {
         await _dio.patch('/session-submissions/$_submissionId/', data: formData);
-        _showMessage('Photos updated successfully.');
+      if (mounted) _showMessage('Photos updated successfully.');
       }
 
+      if (!mounted) return;
       Navigator.pop(context, true);
     } catch (e) {
-      _showMessage('Submission failed: $e');
+      if (mounted) _showMessage('Submission failed: $e');
     } finally {
       if (mounted) setState(() => _uploading = false);
     }
