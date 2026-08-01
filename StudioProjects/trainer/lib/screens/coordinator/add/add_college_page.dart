@@ -56,14 +56,7 @@ class _AddCollegePageState extends State<AddCollegePage> {
   }
 
   Future<void> _saveCollege() async {
-    if (_collegeController.text.trim().isEmpty) {
-      _showCoolAlert("Please enter college name");
-      return;
-    }
-    if (selectedCategoryId == null) {
-      _showCoolAlert("Please select a category");
-      return;
-    }
+    if (!_formKey.currentState!.validate()) return;
 
     setState(() => _saving = true);
 
@@ -88,9 +81,11 @@ class _AddCollegePageState extends State<AddCollegePage> {
       if (!mounted) return;
 
       if (response.statusCode == 200 || response.statusCode == 201) {
-        _showCoolAlert("College added successfully");
+        // clear form first then notify caller to refresh when dialog is dismissed
         _collegeController.clear();
         setState(() => selectedCategoryId = null);
+        _formKey.currentState?.reset();
+        _showCoolAlert("College added successfully", isSuccess: true, onDismiss: () => Navigator.pop(context, true));
       } else {
         _showCoolAlert("Failed to add college");
       }
@@ -103,7 +98,7 @@ class _AddCollegePageState extends State<AddCollegePage> {
   }
 
   // ================= COOL GLASS ALERT =================
-  void _showCoolAlert(String message) {
+  void _showCoolAlert(String message, {bool isSuccess = false, VoidCallback? onDismiss}) {
     showDialog(
       context: context,
       builder: (context) => Dialog(
@@ -119,8 +114,14 @@ class _AddCollegePageState extends State<AddCollegePage> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.warning_amber_rounded,
-                  size: 50, color: Colors.orangeAccent),
+              Icon(
+                isSuccess
+                    ? Icons.check_circle_rounded
+                    : Icons.warning_amber_rounded,
+                size: 50,
+                color:
+                    isSuccess ? const Color(0xFF4ADE80) : Colors.orangeAccent,
+              ),
               const SizedBox(height: 15),
               Text(
                 message,
@@ -130,12 +131,15 @@ class _AddCollegePageState extends State<AddCollegePage> {
               const SizedBox(height: 20),
               ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.tealAccent,
+                  backgroundColor: const Color(0xFF5EEAD4),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(15),
                   ),
                 ),
-                onPressed: () => Navigator.pop(context),
+                onPressed: () {
+                  Navigator.pop(context);
+                  if (onDismiss != null) onDismiss();
+                },
                 child: const Text(
                   "OK",
                   style: TextStyle(color: Colors.black),
@@ -159,44 +163,101 @@ class _AddCollegePageState extends State<AddCollegePage> {
       controller: controller,
       validator: validator,
       keyboardType: type,
-      style: const TextStyle(color: Colors.white),
+      textInputAction: TextInputAction.next,
+      autovalidateMode: AutovalidateMode.onUserInteraction,
+      autocorrect: false,
+      enableSuggestions: false,
+      textCapitalization: TextCapitalization.words,
+      style: const TextStyle(color: Colors.white, fontSize: 15),
       decoration: InputDecoration(
         labelText: label,
+        hintText: 'Enter $label',
+        hintStyle: const TextStyle(color: Colors.white54),
         labelStyle: const TextStyle(color: Colors.white70),
+        errorStyle: const TextStyle(
+            color: Color(0xFFFFD166), fontWeight: FontWeight.w600),
         prefixIcon: icon != null ? Icon(icon, color: Colors.white70) : null,
         filled: true,
-        fillColor: Colors.white.withOpacity(0.08),
+        fillColor: Colors.white.withValues(alpha: 0.12),
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(18),
           borderSide: BorderSide.none,
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(18),
+          borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.22)),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(18),
+          borderSide: const BorderSide(color: Color(0xFF5EEAD4), width: 1.5),
+        ),
+        errorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(18),
+          borderSide: const BorderSide(color: Color(0xFFFFD166), width: 1.2),
+        ),
+        focusedErrorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(18),
+          borderSide: const BorderSide(color: Color(0xFFFFD166), width: 1.5),
         ),
       ),
     );
   }
 
   Widget _categoryDropdown() {
-    if (_loadingCategories) return const CircularProgressIndicator();
+    if (_loadingCategories) {
+      return Container(
+        padding: const EdgeInsets.symmetric(vertical: 18),
+        alignment: Alignment.center,
+        child: const CircularProgressIndicator(color: Color(0xFF5EEAD4)),
+      );
+    }
 
     return DropdownButtonFormField<int>(
       value: selectedCategoryId,
-      validator: (v) => v == null ? "Select category" : null,
-      dropdownColor: const Color(0xFF243B55),
-      style: const TextStyle(color: Colors.white),
+      validator: (v) => v == null ? "Please select a category" : null,
+      dropdownColor: const Color(0xFF1E3A5F),
+      style: const TextStyle(color: Colors.white, fontSize: 15),
       decoration: InputDecoration(
         labelText: "Select Category",
+        hintText: "Choose category",
+        hintStyle: const TextStyle(color: Colors.white54),
         labelStyle: const TextStyle(color: Colors.white70),
+        errorStyle: const TextStyle(
+            color: Color(0xFFFFD166), fontWeight: FontWeight.w600),
+        prefixIcon: const Icon(Icons.category_outlined, color: Colors.white70),
         filled: true,
-        fillColor: Colors.white.withOpacity(0.08),
+        fillColor: Colors.white.withValues(alpha: 0.12),
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(18),
           borderSide: BorderSide.none,
         ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(18),
+          borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.22)),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(18),
+          borderSide: const BorderSide(color: Color(0xFF5EEAD4), width: 1.5),
+        ),
+        errorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(18),
+          borderSide: const BorderSide(color: Color(0xFFFFD166), width: 1.2),
+        ),
+        focusedErrorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(18),
+          borderSide: const BorderSide(color: Color(0xFFFFD166), width: 1.5),
+        ),
       ),
       items: categories
           .map((cat) => DropdownMenuItem<int>(
-        value: cat['id'],
-        child: Text(cat['name'] ?? "Unknown"),
-      ))
+                value: cat['id'],
+                child: Text(cat['name'] ?? 'Unknown',
+                    style: const TextStyle(color: Colors.white)),
+              ))
           .toList(),
       onChanged: (val) => setState(() => selectedCategoryId = val),
     );
@@ -215,14 +276,20 @@ class _AddCollegePageState extends State<AddCollegePage> {
           ),
         ),
         child: _saving
-            ? const CircularProgressIndicator(color: Colors.white)
+            ? const SizedBox(
+                width: 24,
+                height: 24,
+                child: CircularProgressIndicator(
+                    color: Colors.white, strokeWidth: 2.2),
+              )
             : const Text(
-          "Save College",
-          style: TextStyle(
-              color: Colors.white,
-              fontSize: 16,
-              fontWeight: FontWeight.bold),
-        ),
+                "Save College",
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
       ),
     );
   }
@@ -230,6 +297,7 @@ class _AddCollegePageState extends State<AddCollegePage> {
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.of(context).size.width;
+    final formWidth = width > 700 ? 480.0 : width - 32.0;
 
     return Scaffold(
       body: Stack(
@@ -245,82 +313,111 @@ class _AddCollegePageState extends State<AddCollegePage> {
           ),
           BackdropFilter(
             filter: ImageFilter.blur(sigmaX: 25, sigmaY: 25),
-            child: Container(color: Colors.black.withOpacity(0.2)),
+            child: Container(color: Colors.black.withValues(alpha: 0.2)),
           ),
-
-          /// 🔙 Back Button
           SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.all(12),
-              child: Align(
-                alignment: Alignment.topLeft,
-                child: InkWell(
-                  onTap: () => Navigator.pop(context),
-                  borderRadius: BorderRadius.circular(30),
-                  child: Container(
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: Colors.white.withOpacity(0.15),
-                      border: Border.all(
-                        color: Colors.white.withOpacity(0.3),
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Align(
+                    alignment: Alignment.topLeft,
+                    child: InkWell(
+                      onTap: () => Navigator.pop(context),
+                      borderRadius: BorderRadius.circular(30),
+                      child: Container(
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Colors.white.withValues(alpha: 0.15),
+                          border: Border.all(
+                            color: Colors.white.withValues(alpha: 0.3),
+                          ),
+                        ),
+                        child:
+                            const Icon(Icons.arrow_back, color: Colors.white),
                       ),
                     ),
-                    child: const Icon(Icons.arrow_back, color: Colors.white),
                   ),
                 ),
-              ),
-            ),
-          ),
-
-          SafeArea(
-            child: Center(
-              child: AnimatedOpacity(
-                duration: const Duration(milliseconds: 700),
-                opacity: _animate ? 1 : 0,
-                child: AnimatedSlide(
-                  duration: const Duration(milliseconds: 700),
-                  offset: _animate ? Offset.zero : const Offset(0, 0.15),
-                  curve: Curves.easeOut,
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.all(20),
-                    child: Container(
-                      width: width > 600 ? 450 : double.infinity,
-                      padding: const EdgeInsets.all(25),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(30),
-                        color: Colors.white.withOpacity(0.08),
-                        border: Border.all(color: Colors.white.withOpacity(0.2)),
-                      ),
-                      child: Form(
-                        key: _formKey,
-                        child: Column(
-                          children: [
-                            const Text(
-                              "Add College",
-                              style: TextStyle(
-                                  fontSize: 22,
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.white),
+                Expanded(
+                  child: Center(
+                    child: AnimatedOpacity(
+                      duration: const Duration(milliseconds: 700),
+                      opacity: _animate ? 1 : 0,
+                      child: AnimatedSlide(
+                        duration: const Duration(milliseconds: 700),
+                        offset: _animate ? Offset.zero : const Offset(0, 0.15),
+                        curve: Curves.easeOut,
+                        child: SingleChildScrollView(
+                          keyboardDismissBehavior:
+                              ScrollViewKeyboardDismissBehavior.onDrag,
+                          padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+                          child: ConstrainedBox(
+                            constraints: BoxConstraints(maxWidth: formWidth),
+                            child: Container(
+                              width: double.infinity,
+                              padding: const EdgeInsets.all(24),
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(30),
+                                color: Colors.white.withValues(alpha: 0.08),
+                                border: Border.all(
+                                    color: Colors.white.withValues(alpha: 0.2)),
+                              ),
+                              child: Form(
+                                key: _formKey,
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Center(
+                                      child: Text(
+                                        "Add College",
+                                        style: TextStyle(
+                                          fontSize: width > 600 ? 24 : 22,
+                                          fontWeight: FontWeight.bold,
+                                          color: Colors.white,
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(height: 8),
+                                    Center(
+                                      child: Text(
+                                        "Add new colleges quickly with clear details.",
+                                        textAlign: TextAlign.center,
+                                        style: TextStyle(
+                                          fontSize: 14,
+                                          color: Colors.white
+                                              .withValues(alpha: 0.8),
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(height: 24),
+                                    _categoryDropdown(),
+                                    const SizedBox(height: 16),
+                                    _inputField(
+                                      controller: _collegeController,
+                                      label: "College Name",
+                                      icon: Icons.school,
+                                      validator: (v) {
+                                        if (v == null || v.trim().isEmpty) {
+                                          return 'Please enter a college name';
+                                        }
+                                        return null;
+                                      },
+                                    ),
+                                    const SizedBox(height: 30),
+                                    _saveButton(),
+                                  ],
+                                ),
+                              ),
                             ),
-                            const SizedBox(height: 25),
-                            _categoryDropdown(),
-                            const SizedBox(height: 16),
-                            _inputField(
-                              controller: _collegeController,
-                              label: "College Name",
-                              icon: Icons.school,
-                              validator: (v) => null, // validation via glass alert
-                            ),
-                            const SizedBox(height: 30),
-                            _saveButton(),
-                          ],
+                          ),
                         ),
                       ),
                     ),
                   ),
                 ),
-              ),
+              ],
             ),
           ),
         ],

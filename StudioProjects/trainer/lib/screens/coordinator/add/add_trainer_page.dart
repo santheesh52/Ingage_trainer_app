@@ -162,6 +162,9 @@ class _AddTrainerPageState extends State<AddTrainerPage> {
 
       _formKey.currentState!.reset();
       setState(() => _selectedRole = null);
+
+      // navigate back to list page so caller can refresh
+      Navigator.pop(context, true);
     } finally {
       if (mounted) setState(() => _isSaving = false);
     }
