@@ -315,12 +315,13 @@ class _CollegeListPageState extends State<CollegeListPage>
           child: TextField(
             controller: _searchController,
             style: const TextStyle(color: Colors.white),
+            cursorColor: Colors.white,
+            textInputAction: TextInputAction.search,
             decoration: const InputDecoration(
               hintText: "Search colleges...",
               hintStyle: TextStyle(color: Colors.white70),
               border: InputBorder.none,
-              icon: Icon(Icons.search,
-                  color: Colors.white70),
+              prefixIcon: Icon(Icons.search, color: Colors.white70),
             ),
           ),
         ),
